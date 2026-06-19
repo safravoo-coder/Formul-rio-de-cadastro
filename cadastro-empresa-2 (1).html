@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cadastre sua Empresa | Marketplace de Serviços Aéro-agrícola</title>
+
+<!--
+  ===========================================================================
+  COMO EDITAR ESTE ARQUIVO (guia rápido para quem não programa)
+  ===========================================================================
+
+
+
+  2) TROCAR AS IMAGENS
+     - Procure por "TROCAR IMAGEM" nos comentários abaixo.
+     - Troque o caminho dentro de src="..." pelo nome do seu arquivo de imagem.
+     - Eu recomendo criar uma pasta chamada "imagens" do lado deste arquivo
+       HTML, colocar suas fotos lá, e referenciar assim: src="imagens/foto1.jpg"
+
+  3) ADICIONAR OU REMOVER UM SERVIÇO DA LISTA DE "SELECIONE"
+     - Procure por: BLOCO DE SERVIÇOS
+     - Cada serviço é um bloco <label class="opcao-servico">...</label>
+     - Copie um bloco inteiro, cole embaixo do último, e troque o texto e o
+       "value" pelo novo serviço.
+
+  4) MUDAR CORES
+     - Procure por ":root" no <style> abaixo. As cores principais estão ali,
+       é só trocar o código (ex: #1f6f43) por outra cor.
+
+  5) MUDAR TEXTOS (títulos, frases, etc.)
+     - É só editar o texto entre as tags, ex: <h1>Texto aqui</h1>
+
+  ===========================================================================
+-->
+
+<style>
+  :root {
+    /* ---- PALETA DE CORES: troque aqui para mudar o visual inteiro ---- */
+    --cor-principal: #1f6f43;     /* verde - botões, destaques */
+    --cor-principal-escura: #16512f;
+    --cor-fundo: #f5f7f4;         /* fundo da página */
+    --cor-card: #ffffff;          /* fundo dos blocos/cards */
+    --cor-texto: #233323;
+    --cor-texto-suave: #5b6b5d;
+    --cor-borda: #d9e2da;
+    --cor-obrigatorio: #c0392b;
+    --cor-erro: #c0392b;
+    --raio: 12px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    background: var(--cor-fundo);
+    color: var(--cor-texto);
+    line-height: 1.5;
+  }
+
+  /* ---------- BANNER / CABEÇALHO COM IMAGEM ---------- */
+  .banner {
+    position: relative;
+    width: 100%;
+    min-height: 220px;
+    overflow: hidden;
+    /* cor de fundo igual à da imagem, aparece caso a foto não carregue */
+    background-color: var(--cor-principal-escura);
+  }
+
+  .banner img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* a imagem preenche o espaço sem distorcer */
+    display: block;
+    /* some completamente se o navegador não conseguir carregar o arquivo */
+    color: transparent;
+  }
+
+  .banner img::before {
+    content: '';
+  }
+
+  .banner-overlay {
+    position: relative;
+    z-index: 1;
+    background: linear-gradient(180deg, rgba(0,0,0,0.35), rgba(0,0,0,0.55));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 36px 16px;
+    min-height: 220px;
+  }
+
+  .banner-overlay h1 {
+    color: #fff;
+    font-size: 1.6rem;
+    margin: 0 0 6px 0;
+  }
+
+  .banner-overlay p {
+    color: #eaf3ec;
+    margin: 0;
+    font-size: 0.95rem;
+    max-width: 480px;
+  }
+
+  /* ---------- CONTAINER GERAL ---------- */
+  .container {
+    max-width: 640px;
+    margin: -16px auto 40px auto;
+    padding: 0 16px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .card {
+    background: var(--cor-card);
+    border-radius: var(--raio);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+
+  .card h2 {
+    font-size: 1.15rem;
+    margin: 0 0 4px 0;
+  }
+
+  .card .subtexto {
+    color: var(--cor-texto-suave);
+    font-size: 0.9rem;
+    margin: 0 0 18px 0;
+  }
+
+  /* ---------- CAMPOS DO FORMULÁRIO ---------- */
+  .campo {
+    margin-bottom: 18px;
+  }
+
+  .campo label.rotulo {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+    font-size: 0.95rem;
+  }
+
+  .opcional {
+    font-weight: 400;
+    color: var(--cor-texto-suave);
+    font-size: 0.82rem;
+  }
+
+  .obrigatorio-marca {
+    color: var(--cor-obrigatorio);
+  }
+
+  input[type="text"],
+  input[type="tel"],
+  textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--cor-borda);
+    border-radius: 8px;
+    font-size: 1rem;
+    font-family: inherit;
+    background: #fbfdfb;
+    color: var(--cor-texto);
+  }
+
+  input[type="text"]:focus,
+  input[type="tel"]:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--cor-principal);
+    box-shadow: 0 0 0 3px rgba(31,111,67,0.12);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 90px;
+  }
+
+  .ajuda {
+    font-size: 0.8rem;
+    color: var(--cor-texto-suave);
+    margin-top: 4px;
+  }
+
+  .erro-msg {
+    display: none;
+    color: var(--cor-erro);
+    font-size: 0.82rem;
+    margin-top: 4px;
+  }
+
+  .campo.invalido input,
+  .campo.invalido textarea {
+    border-color: var(--cor-erro);
+  }
+
+  .campo.invalido .erro-msg {
+    display: block;
+  }
+
+  /* ---------- BLOCO DE SERVIÇOS (cards com imagem + checkbox) ---------- */
+  .grade-servicos {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  @media (min-width: 480px) {
+    .grade-servicos {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .opcao-servico {
+    position: relative;
+    display: block;
+    border: 2px solid var(--cor-borda);
+    border-radius: var(--raio);
+    overflow: hidden;
+    cursor: pointer;
+    background: #fbfdfb;
+    transition: border-color 0.15s ease, transform 0.1s ease;
+  }
+
+  .opcao-servico:hover {
+    border-color: var(--cor-principal);
+  }
+
+  .opcao-servico input[type="checkbox"] {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 20px;
+    height: 20px;
+    accent-color: var(--cor-principal);
+    z-index: 2;
+  }
+
+  .opcao-servico.selecionada {
+    border-color: var(--cor-principal);
+    box-shadow: 0 0 0 3px rgba(31,111,67,0.15);
+  }
+
+  .opcao-servico .imagem-servico {
+    width: 100%;
+    height: 110px;
+    object-fit: cover;
+    display: block;
+    background: #e3e9e3;
+  }
+
+  .opcao-servico .legenda-servico {
+    padding: 10px 12px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  /* sub-campo de culturas, aparece só quando "pulverização" é marcado */
+  .subcampo-culturas {
+    display: none;
+    margin-top: 10px;
+    padding: 14px;
+    background: #eef5ef;
+    border-radius: 8px;
+    border: 1px dashed var(--cor-principal);
+  }
+
+  .subcampo-culturas.visivel {
+    display: block;
+  }
+
+  .subcampo-culturas .titulo-sub {
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--cor-principal-escura);
+  }
+
+  .lista-culturas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pill-cultura {
+    font-size: 0.82rem;
+    border: 1px solid var(--cor-borda);
+    border-radius: 999px;
+    padding: 6px 12px;
+    background: #fff;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .pill-cultura input {
+    margin-right: 5px;
+  }
+
+  /* ---------- BOTÃO ENVIAR ---------- */
+  .botao-enviar {
+    width: 100%;
+    padding: 15px;
+    background: var(--cor-principal);
+    color: #fff;
+    font-size: 1.05rem;
+    font-weight: 700;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .botao-enviar:hover {
+    background: var(--cor-principal-escura);
+  }
+
+  .botao-enviar:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .rodape-confianca {
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--cor-texto-suave);
+    margin-top: 14px;
+  }
+
+  /* ---------- GALERIA DE EXEMPLOS (imagens decorativas, fora do form) ---------- */
+  .galeria-exemplos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .galeria-exemplos img {
+    width: 100%;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+
+  /* ---------- TELA DE SUCESSO ---------- */
+  .tela-sucesso {
+    display: none;
+    text-align: center;
+    padding: 30px 20px;
+  }
+
+  .tela-sucesso.visivel {
+    display: block;
+  }
+
+  .tela-sucesso .icone {
+    font-size: 3rem;
+    margin-bottom: 10px;
+  }
+
+  .tela-sucesso h2 {
+    margin-bottom: 8px;
+  }
+
+  .oculto {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+
+  <!-- ============ BANNER DO TOPO ============ -->
+  <div class="banner">
+    <!-- TROCAR IMAGEM: foto de banner (drone pulverizando, lavoura, etc.) -->
+    <img src="Green.png" alt="Drone realizando pulverização agrícola sobre uma lavoura">
+    <div class="banner-overlay">
+      <h1>Cadastre sua Empresa</h1>
+      <p>Faça parte do marketplace de serviços aéreos agrícolas e seja encontrado por produtores da sua região.</p>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- ============ CARD: FORMULÁRIO ============ -->
+    <div class="card" id="card-formulario">
+      <h2>Preencha o formulário</h2>
+      <p class="subtexto">Após o envio, nossa equipe entrará em contato. Campos com <span class="obrigatorio-marca">*</span> são obrigatórios.</p>
+
+      <!-- Token do Web3Forms.-->
+      
+      <form id="form-cadastro" action="https://api.web3forms.com/submit" method="POST">
+
+        <!-- Chave do Web3Forms -->
+        
+        <input type="hidden" name="access_key" value="54ceaebd-60ef-4f62-b041-bc7488cbd53f">
+        <!-- Assunto do e-mail. -->
+        <input type="hidden" name="subject" value="Novo cadastro de empresa no SafraVoo">
+        <!-- Faz a resposta voltar em JSON sem redirecionar de pagina -->
+        <input type="hidden" name="redirect" value="false">
+
+        <!-- ---------- Seu nome (opcional) ---------- -->
+        <div class="campo">
+          <label class="rotulo" for="campo-nome">
+            Seu nome <span class="opcional">(opcional)</span>
+          </label>
+          <input type="text" id="campo-nome" name="seu_nome" placeholder="Ex: João Silva">
+        </div>
+
+        <!-- ---------- Nome da empresa (obrigatório) ---------- -->
+        <div class="campo" id="grupo-empresa">
+          <label class="rotulo" for="campo-empresa">
+            Nome da empresa <span class="obrigatorio-marca">*</span>
+          </label>
+          <input type="text" id="campo-empresa" name="nome_empresa" placeholder="Ex: AgroVoo Pulverização Aérea" required>
+          <p class="erro-msg">Por favor, informe o nome da empresa.</p>
+        </div>
+
+        <!-- ---------- Região de atuação (obrigatório) ---------- -->
+        <div class="campo" id="grupo-regiao">
+          <label class="rotulo" for="campo-regiao">
+            Região de atuação <span class="obrigatorio-marca">*</span>
+          </label>
+          <input type="text" id="campo-regiao" name="regiao_atuacao" placeholder="Ex: Região sudoeste - Ba" required>
+          <p class="ajuda">Cidades, estados ou raio de atendimento (ex: até 100km de Vt. Conquista/Ba).</p>
+          <p class="erro-msg">Por favor, informe a região de atuação.</p>
+        </div>
+
+        <!-- ---------- Telefone / WhatsApp da empresa (obrigatório, destacado) ---------- -->
+        <div class="campo" id="grupo-telefone">
+          <label class="rotulo" for="campo-telefone">
+            WhatsApp / Telefone com DDD <span class="obrigatorio-marca">*</span>
+          </label>
+          <input type="tel" id="campo-telefone" name="telefone_contato" placeholder="Ex: (66) 99999-9999" required>
+          <p class="ajuda">📞 Usaremos este número para entrarmos em contato com você sobre o cadastro.</p>
+          <p class="erro-msg">Por favor, informe um telefone para contato.</p>
+       </div>
+      
+        <!--E-mail-->
+        
+        <div class="campo" id="grupo-e-mail">
+         <label class="rotulo" for="campo-telefone">
+    E-mail <span class="obrigatorio-marca">*</span>
+        </label>
+        <input type="text" id="campo-e-mail" name="e-mail" placeholder="Ex: @Joaoemail.com" required>
+        <p class="ajuda">Use um e-mail válido.</p>
+        <p class="erro-msg">Por favor, informe seu e-mail para contato.</p>
+      </div>
+        <!-- ---------- BLOCO DE SERVIÇOS (seleção com imagens) ---------- -->
+        <div class="campo" id="grupo-servicos">
+          <label class="rotulo">
+            Serviços prestados pela sua empresa <span class="obrigatorio-marca">*</span>
+          </label>
+          <p class="ajuda" style="margin-top:-2px; margin-bottom:10px;">Selecione todos os que se aplicam.</p>
+
+          <div class="grade-servicos">
+
+            <!-- Serviço 1: Pulverização aérea -->
+            <label class="opcao-servico" data-servico="pulverizacao">
+              <input type="checkbox" name="servicos[]" value="Pulverização aérea com drone (defensivos agrícolas)">
+              <!-- TROCAR IMAGEM: foto de drone pulverizando -->
+              <div class="legenda-servico">Pulverização aérea (defensivos)</div>
+            </label>
+
+            <!-- Serviço 2: Aplicação de biológicos -->
+            <label class="opcao-servico" data-servico="biologicos">
+              <input type="checkbox" name="servicos[]" value="Aplicação de biológicos (controle biológico de pragas)">
+              <!-- TROCAR IMAGEM -->
+              <div class="legenda-servico">Aplicação de biológicos</div>
+            </label>
+
+            <!-- Serviço 3: Dispersão de sólidos -->
+            <label class="opcao-servico" data-servico="dispersao">
+              <input type="checkbox" name="servicos[]" value="Dispersão de sólidos (semeadura aérea e adubação)">
+              <!-- TROCAR IMAGEM -->
+              <div class="legenda-servico">Semeadura e adubação aérea</div>
+            </label>
+
+            <!-- Serviço 4: Mapeamento aéreo -->
+            <label class="opcao-servico" data-servico="mapeamento">
+              <input type="checkbox" name="servicos[]" value="Mapeamento aéreo e sensoriamento remoto">
+              <!-- TROCAR IMAGEM -->
+              <div class="legenda-servico">Mapeamento aéreo e sensoriamento</div>
+            </label>
+
+            <!-- Serviço 5: Monitoramento de lavoura -->
+            <label class="opcao-servico" data-servico="monitoramento">
+              <input type="checkbox" name="servicos[]" value="Monitoramento de lavoura (saúde da cultura, falhas de plantio, infestações)">
+              <!-- TROCAR IMAGEM -->
+              <div class="legenda-servico">Monitoramento de lavoura</div>
+            </label>
+
+            <!-- Serviço 6: Topografia / geoprocessamento -->
+            <label class="opcao-servico" data-servico="topografia">
+              <input type="checkbox" name="servicos[]" value="Topografia e geoprocessamento">
+              <!-- TROCAR IMAGEM -->
+              <div class="legenda-servico">Topografia e geoprocessamento</div>
+            </label>
+
+          </div>
+
+          <!-- Sub-campo que aparece só quando "Pulverização" é marcado -->
+          <div class="subcampo-culturas" id="subcampo-culturas">
+            <p class="titulo-sub">Quais culturas sua empresa atende na pulverização?</p>
+            <div class="lista-culturas">
+              <label class="pill-cultura"><input type="checkbox" name="culturas[]" value="Soja"> Soja</label>
+              <label class="pill-cultura"><input type="checkbox" name="culturas[]" value="Milho"> Milho</label>
+              <label class="pill-cultura"><input type="checkbox" name="culturas[]" value="Algodão"> Algodão</label>
+              <label class="pill-cultura"><input type="checkbox" name="culturas[]" value="Café"> Café</label>
+              <label class="pill-cultura"><input type="checkbox" name="culturas[]" value="Cana-de-açúcar"> Cana-de-açúcar</label>
+              <label class="pill-cultura"><input type="checkbox" name="culturas[]" value="Citros"> Citros</label>
+              <label class="pill-cultura"><input type="checkbox" name="culturas[]" value="Hortifrúti"> Hortifrúti</label>
+              <label class="pill-cultura"><input type="checkbox" name="culturas[]" value="Outras"> Outras</label>
+            </div>
+          </div>
+
+          <!-- Campo "Outro" serviço, texto livre -->
+          <div style="margin-top:14px;">
+            <label class="rotulo" for="campo-outro-servico" style="font-size:0.88rem;">
+              Presta algum outro serviço não listado acima? <span class="opcional">(opcional)</span>
+            </label>
+            <input type="text" id="campo-outro-servico" name="outro_servico" placeholder="Ex: consultoria em agricultura de precisão">
+          </div>
+
+          <p class="erro-msg" id="erro-servicos">Selecione ao menos um serviço.</p>
+        </div>
+
+        <!-- ---------- Observações (opcional) ---------- -->
+        <div class="campo">
+          <label class="rotulo" for="campo-observacoes">
+            Observações <span class="opcional">(opcional)</span>
+          </label>
+          <textarea id="campo-observacoes" name="observacoes" placeholder="Conte um pouco mais sobre sua empresa, equipamentos, certificações, etc."></textarea>
+        </div>
+
+        <button type="submit" class="botao-enviar" id="botao-enviar">Enviar formulário</button>
+        <p class="rodape-confianca">Após o envio do formulário entraremos em contato por WhatsApp ou E-mail. Verifique sua caixa de spam.</p>
+      </form>
+    </div>
+
+
+
+    <!-- ============ TELA DE SUCESSO (aparece após envio) ============ -->
+    <div class="card tela-sucesso" id="tela-sucesso">
+      <div class="icone">✅</div>
+      <h2>Cadastro enviado com sucesso!</h2>
+      <p class="subtexto">Em breve nossa equipe vai analisar os dados e entrar em contato pelo telefone informado.</p>
+    </div>
+
+  </div>
+
+<script>
+  // ===========================================================================
+  // SCRIPT: validação simples + envio via Formspree (AJAX) + tela de sucesso
+  // Você não precisa editar nada aqui, a menos que queira mudar o comportamento.
+  // ===========================================================================
+
+  const form = document.getElementById('form-cadastro');
+  const botaoEnviar = document.getElementById('botao-enviar');
+  const cardFormulario = document.getElementById('card-formulario');
+  const telaSucesso = document.getElementById('tela-sucesso');
+
+  // ---- Realce visual ao marcar um card de serviço ----
+  const opcoesServico = document.querySelectorAll('.opcao-servico');
+  opcoesServico.forEach((opcao) => {
+    const checkbox = opcao.querySelector('input[type="checkbox"]');
+    checkbox.addEventListener('change', () => {
+      opcao.classList.toggle('selecionada', checkbox.checked);
+
+      // Se for o serviço de pulverização, mostra/esconde o sub-campo de culturas
+      if (opcao.dataset.servico === 'pulverizacao') {
+        const subCampo = document.getElementById('subcampo-culturas');
+        subCampo.classList.toggle('visivel', checkbox.checked);
+      }
+    });
+  });
+
+  // ---- Validação ao enviar ----
+  function marcarInvalido(idGrupo, invalido) {
+    const grupo = document.getElementById(idGrupo);
+    grupo.classList.toggle('invalido', invalido);
+  }
+
+  function validarFormulario() {
+    let valido = true;
+
+    const empresa = document.getElementById('campo-empresa').value.trim();
+    marcarInvalido('grupo-empresa', empresa === '');
+    if (empresa === '') valido = false;
+
+    const regiao = document.getElementById('campo-regiao').value.trim();
+    marcarInvalido('grupo-regiao', regiao === '');
+    if (regiao === '') valido = false;
+
+    const telefone = document.getElementById('campo-telefone').value.trim();
+    marcarInvalido('grupo-telefone', telefone === '');
+    if (telefone === '') valido = false;
+    
+    const e-mail = document.getElementById('campo-E-mail').value.trim();
+    marcarInvalido('grupo-e-mail', e-mail === '');
+    if (e-mail === '') valido = false;
+
+    const algumServicoMarcado = document.querySelectorAll('input[name="servicos[]"]:checked').length > 0;
+    const outroServico = document.getElementById('campo-outro-servico').value.trim() !== '';
+    const erroServicos = document.getElementById('erro-servicos');
+    const servicosValido = algumServicoMarcado || outroServico;
+    erroServicos.style.display = servicosValido ? 'none' : 'block';
+    if (!servicosValido) valido = false;
+
+    return valido;
+  }
+
+  form.addEventListener('submit', function (evento) {
+    evento.preventDefault();
+
+    if (!validarFormulario()) {
+      // rola a tela até o primeiro erro
+      const primeiroErro = document.querySelector('.campo.invalido, #erro-servicos[style*="block"]');
+      if (primeiroErro) primeiroErro.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    botaoEnviar.disabled = true;
+    botaoEnviar.textContent = 'Enviando...';
+
+    const dados = new FormData(form);
+
+    // Web3Forms recebe FormData e devolve JSON com { success: true } ou { success: false }
+    fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      body: dados
+    })
+      .then((resposta) => resposta.json())
+      .then((json) => {
+        if (json.success === true) {
+          cardFormulario.classList.add('oculto');
+          telaSucesso.classList.add('visivel');
+          telaSucesso.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          alert('Não foi possível enviar agora. Verifique sua internet e tente novamente, ou nos chame pelo WhatsApp.');
+          botaoEnviar.disabled = false;
+          botaoEnviar.textContent = 'Enviar cadastro';
+        }
+      })
+      .catch(() => {
+        alert('Não foi possível enviar agora. Verifique sua internet e tente novamente, ou nos chame pelo WhatsApp.');
+        botaoEnviar.disabled = false;
+        botaoEnviar.textContent = 'Enviar cadastro';
+      });
+  });
+</script>
+
+</body>
+</html>
